@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memodeck"
+version = "0.1.0"
+description = "A tiny spaced-repetition flashcard library with a command-line app."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Vladislav Ainshtein", email = "vladislav.ainshtein@gmail.com" }]
+keywords = ["flashcards", "spaced-repetition", "leitner", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Topic :: Education",
+]
+
+[project.scripts]
+memodeck = "memodeck.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/YOUR-GITHUB-USERNAME/memodeck"
+
+[tool.setuptools.packages.find]
+where = ["src"]

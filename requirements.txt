@@ -1,0 +1,5 @@
+# memodeck has zero runtime dependencies (pure standard library).
+# These packages are only needed for development and publishing:
+pytest>=8.0
+build>=1.0
+twine>=5.0

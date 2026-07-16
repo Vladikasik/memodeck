@@ -1,0 +1,41 @@
+{
+  "name": "capitals",
+  "cards": [
+    {
+      "type": "basic",
+      "id": "e8c0f444a6fe40da9657465ac06299e1",
+      "box": 1,
+      "due_at": "2026-07-16T19:15:45.868971",
+      "front": "Capital of France?",
+      "back": "Paris"
+    },
+    {
+      "type": "basic",
+      "id": "8385f6dea0fb4ac7a44053a133bc6576",
+      "box": 1,
+      "due_at": "2026-07-16T19:15:45.868981",
+      "front": "Capital of Japan?",
+      "back": "Tokyo"
+    },
+    {
+      "type": "cloze",
+      "id": "ef114ad6fd21464582ec4394a37b7adf",
+      "box": 1,
+      "due_at": "2026-07-16T19:15:45.868986",
+      "text": "The capital of Italy is {{Rome}}."
+    },
+    {
+      "type": "choice",
+      "id": "df27dc81ff7247e088b8c936e4c1e1c6",
+      "box": 1,
+      "due_at": "2026-07-16T19:15:45.868993",
+      "prompt": "Capital of Australia?",
+      "choices": [
+        "Sydney",
+        "Canberra",
+        "Melbourne"
+      ],
+      "answer_index": 1
+    }
+  ]
+}
