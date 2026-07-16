@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import sqlite3
 import string
 import sys
 from pathlib import Path
@@ -28,8 +29,12 @@ def cmd_add(store: DeckStore, args: argparse.Namespace) -> int:
         case "choice":
             prompt = input("prompt: ")
             choices = [c.strip() for c in input("choices (comma-separated): ").split(",")]
-            index = string.ascii_lowercase.index(input("correct letter: ").strip().lower())
-            card = MultipleChoiceCard(prompt, choices, index)
+            letters = string.ascii_lowercase[:len(choices)]
+            letter = input("correct letter: ").strip().lower()
+            if len(letter) != 1 or letter not in letters:
+                print(f"error: pick one letter, a-{letters[-1]}", file=sys.stderr)
+                return 1
+            card = MultipleChoiceCard(prompt, choices, letters.index(letter))
         case other:
             print(f"error: unknown card type {other!r}", file=sys.stderr)
             return 1
@@ -58,17 +63,19 @@ def cmd_study(store: DeckStore, args: argparse.Namespace) -> int:
         return 0
 
     score = 0
-    for card in due:
-        print(f"\n{card.question}")
-        correct = card.check(input("> "))
-        if correct:
-            score += 1
-            print("Correct!")
-        else:
-            print(f"Wrong — the answer is: {card.answer}")
-        card.record_review(correct)
-        store.log_review(card, correct)
-    store.save(deck)
+    try:
+        for card in due:
+            print(f"\n{card.question}")
+            correct = card.check(input("> "))
+            if correct:
+                score += 1
+                print("Correct!")
+            else:
+                print(f"Wrong — the answer is: {card.answer}")
+            card.record_review(correct)
+            store.log_review(card, correct)
+    finally:
+        store.save(deck)  # keep whatever progress was made, even on Ctrl-C
     print(f"\nScore: {score}/{len(due)}")
     return 0
 
@@ -130,7 +137,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with DeckStore(args.db) as store:
             return args.handler(store, args)
-    except (KeyError, ValueError, OSError) as err:
+    except (EOFError, KeyboardInterrupt):
+        print("\naborted.", file=sys.stderr)
+        return 1
+    except (KeyError, ValueError, TypeError, OSError, sqlite3.Error) as err:
         message = err.args[0] if err.args else err
         print(f"error: {message}", file=sys.stderr)
         return 1

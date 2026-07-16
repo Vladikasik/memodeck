@@ -63,7 +63,10 @@ class DeckStore:
         self._conn.close()
 
     def save(self, deck: Deck) -> None:
-        """Write the deck as-is, replacing whatever was stored before."""
+        """Write the deck as-is, replacing whatever was stored before.
+
+        Card ids are globally unique: a card can belong to only one deck.
+        """
         with self._conn:  # one transaction
             self._conn.execute(
                 "INSERT OR IGNORE INTO decks (name) VALUES (?)", (deck.name,))

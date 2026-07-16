@@ -56,11 +56,29 @@ def test_multiple_choice_check_accepts_letter_or_full_text():
     assert not card.check("Mars")
 
 
-def test_multiple_choice_rejects_out_of_range_answer_index():
+def test_multiple_choice_needs_two_to_twenty_six_choices():
     with pytest.raises(ValueError):
-        MultipleChoiceCard("Q?", ["only one"], 1)
+        MultipleChoiceCard("Q?", ["only one"], 0)
     with pytest.raises(ValueError):
-        MultipleChoiceCard("Q?", ["a", "b"], 5)
+        MultipleChoiceCard("Q?", [str(i) for i in range(27)], 0)
+
+
+@pytest.mark.parametrize("index", [5, -1])
+def test_multiple_choice_rejects_out_of_range_answer_index(index):
+    with pytest.raises(ValueError):
+        MultipleChoiceCard("Q?", ["a", "b"], index)
+
+
+@pytest.mark.parametrize("make_card", [
+    lambda: BasicCard("", "back"),
+    lambda: BasicCard("front", "  "),
+    lambda: ClozeCard("a {{ }} b"),
+    lambda: MultipleChoiceCard("  ", ["a", "b"], 0),
+    lambda: MultipleChoiceCard("q", ["a", " "], 0),
+])
+def test_cards_reject_empty_text(make_card):
+    with pytest.raises(ValueError):
+        make_card()
 
 
 def test_cards_share_one_interface():
@@ -125,6 +143,31 @@ def test_to_dict_from_dict_round_trip_preserves_everything(card):
 def test_from_dict_rejects_unknown_card_type():
     with pytest.raises(ValueError):
         Card.from_dict({"type": "hologram", "id": "x"})
+
+
+def test_from_dict_rejects_unexpected_fields():
+    data = BasicCard("f", "b").to_dict() | {"note": "hand-edited"}
+    with pytest.raises(ValueError):
+        Card.from_dict(data)
+
+
+def test_from_dict_rejects_a_non_numeric_box():
+    data = BasicCard("f", "b").to_dict() | {"box": "not-a-number"}
+    with pytest.raises(ValueError):
+        Card.from_dict(data)
+
+
+def test_from_dict_normalizes_timezone_aware_due_at():
+    # other tools emit "+00:00" ISO stamps; they must not poison comparisons
+    data = BasicCard("f", "b").to_dict() | {"due_at": "2026-07-16T12:00:00+00:00"}
+    clone = Card.from_dict(data)
+    assert clone.is_due(now=datetime(2100, 1, 1))
+
+
+def test_to_dict_gives_a_snapshot_not_a_window():
+    card = MultipleChoiceCard("q", ["a", "b"], 0)
+    card.to_dict()["choices"].append("EVIL")
+    assert "EVIL" not in card.question
 
 
 def test_cards_with_different_ids_are_not_equal():

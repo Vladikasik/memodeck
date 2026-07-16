@@ -50,6 +50,12 @@ def test_due_returns_only_cards_whose_time_has_come():
     assert deck.due(now=NOW + timedelta(days=2)) == [first, second]
 
 
+def test_deck_name_is_read_only():
+    deck = make_deck()
+    with pytest.raises(AttributeError):
+        deck.name = "renamed"  # the name is the storage key; renaming would orphan rows
+
+
 def test_deck_round_trips_through_dict():
     deck = make_deck()
     clone = Deck.from_dict(deck.to_dict())

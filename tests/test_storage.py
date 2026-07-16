@@ -1,4 +1,5 @@
 """Tests for SQLite persistence and JSON import/export."""
+import sqlite3
 from datetime import datetime
 
 import pytest
@@ -74,7 +75,7 @@ def test_stats_only_cover_the_requested_deck(store):
 def test_store_is_closed_after_the_with_block(tmp_path):
     with DeckStore(tmp_path / "t.db") as store:
         store.save(Deck("geo"))
-    with pytest.raises(Exception):
+    with pytest.raises(sqlite3.ProgrammingError):
         store.deck_names()
 
 

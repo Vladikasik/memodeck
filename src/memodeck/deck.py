@@ -11,10 +11,15 @@ class Deck:
     """Holds cards by id and knows which of them are due for review."""
 
     def __init__(self, name: str, cards: Iterable[Card] = ()):
-        self.name = name
+        self._name = name
         self._cards: dict[str, Card] = {}
         for card in cards:
             self.add(card)
+
+    @property
+    def name(self) -> str:
+        """Read-only: the name is the storage key, renaming would orphan rows."""
+        return self._name
 
     def add(self, card: Card) -> None:
         if card.id in self._cards:

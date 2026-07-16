@@ -25,7 +25,7 @@ pip install -r requirements.txt   # dev tools: pytest, build, twine
 ## The CLI
 
 ```bash
-memodeck import examples/capitals.json   # load the sample deck
+memodeck import examples/capitals.json   # sample deck from the source repo
 memodeck decks                           # list decks
 memodeck list capitals                   # show cards and their boxes
 memodeck study capitals                  # review whatever is due

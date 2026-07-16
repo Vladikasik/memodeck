@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 
 # Leitner boxes: how long a card waits after landing in each box.
 BOX_INTERVALS = {
-    1: timedelta(0),        # relearn in the same session
+    1: timedelta(0),        # due again immediately, i.e. on the next study run
     2: timedelta(days=1),
     3: timedelta(days=3),
 }
@@ -24,6 +24,12 @@ MAX_BOX = max(BOX_INTERVALS)
 
 def _normalize(text: str) -> str:
     return text.strip().casefold()
+
+
+def _require_text(value: str, what: str) -> str:
+    if not value.strip():
+        raise ValueError(f"{what} must not be empty")
+    return value
 
 
 class Card(ABC):
@@ -99,12 +105,14 @@ class Card(ABC):
         subclass = cls._registry.get(type_name)
         if subclass is None:
             raise ValueError(f"unknown card type: {type_name!r}")
-        return subclass(
-            id=data.pop("id"),
-            box=data.pop("box"),
-            due_at=datetime.fromisoformat(data.pop("due_at")),
-            **data,
-        )
+        due_at = datetime.fromisoformat(data.pop("due_at"))
+        if due_at.tzinfo is not None:  # we work in naive local time throughout
+            due_at = due_at.astimezone().replace(tzinfo=None)
+        try:
+            return subclass(id=data.pop("id"), box=int(data.pop("box")),
+                            due_at=due_at, **data)
+        except TypeError as err:  # unexpected or missing payload fields
+            raise ValueError(f"bad card data: {err}") from err
 
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Card) and self.to_dict() == other.to_dict()
@@ -123,8 +131,8 @@ class BasicCard(Card):
 
     def __init__(self, front: str, back: str, **kwargs):
         super().__init__(**kwargs)
-        self._front = front
-        self._back = back
+        self._front = _require_text(front, "front")
+        self._back = _require_text(back, "back")
 
     @property
     def question(self) -> str:
@@ -153,7 +161,7 @@ class ClozeCard(Card):
         if len(blanks) != 1:
             raise ValueError("cloze text needs exactly one {{blank}}")
         self._text = text
-        self._hidden = blanks[0].strip()
+        self._hidden = _require_text(blanks[0], "the {{blank}}").strip()
 
     @property
     def question(self) -> str:
@@ -177,12 +185,12 @@ class MultipleChoiceCard(Card):
 
     def __init__(self, prompt: str, choices: list[str], answer_index: int, **kwargs):
         super().__init__(**kwargs)
-        if len(choices) < 2:
-            raise ValueError("need at least two choices")
+        if not 2 <= len(choices) <= len(string.ascii_lowercase):
+            raise ValueError("need between 2 and 26 choices")
         if not 0 <= answer_index < len(choices):
             raise ValueError("answer_index is out of range")
-        self._prompt = prompt
-        self._choices = list(choices)
+        self._prompt = _require_text(prompt, "prompt")
+        self._choices = [_require_text(c, "every choice") for c in choices]
         self._answer_index = answer_index
 
     @property
@@ -204,6 +212,6 @@ class MultipleChoiceCard(Card):
     def _payload(self) -> dict:
         return {
             "prompt": self._prompt,
-            "choices": self._choices,
+            "choices": list(self._choices),  # a snapshot, not the live list
             "answer_index": self._answer_index,
         }
