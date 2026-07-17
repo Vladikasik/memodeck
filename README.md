@@ -3,6 +3,8 @@
 A tiny spaced-repetition flashcard library with a command-line app.
 Pure standard library — zero runtime dependencies.
 
+On PyPI: <https://pypi.org/project/memodeck/> · Source: <https://github.com/Vladikasik/memodeck>
+
 Cards live in decks, decks live in a SQLite database, and every review is
 logged. A simple 3-box [Leitner system](https://en.wikipedia.org/wiki/Leitner_system)
 decides when a card is due again: answer correctly and it moves up a box

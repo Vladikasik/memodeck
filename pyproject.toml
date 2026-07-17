@@ -24,9 +24,9 @@ classifiers = [
 [project.scripts]
 memodeck = "memodeck.cli:main"
 
-# Add once the GitHub repo exists, then rebuild dist/:
-# [project.urls]
-# Homepage = "https://github.com/<username>/memodeck"
+[project.urls]
+Homepage = "https://github.com/Vladikasik/memodeck"
+Repository = "https://github.com/Vladikasik/memodeck"
 
 [tool.setuptools.packages.find]
 where = ["src"]
